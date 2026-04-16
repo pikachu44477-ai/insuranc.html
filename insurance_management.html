@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldCore — Insurance Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00d4ff;
+    --accent2: #4fffb0;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --text: #e8edf5;
+    --text-muted: #8898aa;
+    --text-dim: #4a5568;
+    --gradient: linear-gradient(135deg, #00d4ff 0%, #4fffb0 100%);
+    --gradient2: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --shadow: 0 8px 32px rgba(0,212,255,0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+
+  .logo-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-section-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 12px 6px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: rgba(0, 212, 255, 0.08);
+    color: var(--accent);
+    border-color: rgba(0, 212, 255, 0.15);
+  }
+
+  .nav-item.active .nav-icon { color: var(--accent); }
+
+  .nav-icon {
+    width: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent3);
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .user-card:hover { background: var(--surface2); }
+
+  .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 0.8rem; font-weight: 500; color: var(--text); }
+  .user-role { font-size: 0.7rem; color: var(--text-muted); }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 240px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(10, 15, 30, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    min-width: 200px;
+  }
+
+  .search-box:hover { border-color: var(--accent); color: var(--text); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--gradient);
+    color: #05101f;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; animation: fadeUp 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.c1::before { background: var(--gradient); }
+  .stat-card.c2::before { background: linear-gradient(90deg, #4fffb0, #00d4ff); }
+  .stat-card.c3::before { background: linear-gradient(90deg, #ffd166, #ff6b6b); }
+  .stat-card.c4::before { background: var(--gradient2); }
+
+  .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
+  .stat-change { display: inline-flex; align-items: center; gap: 3px; font-size: 0.75rem; }
+  .stat-change.up { color: var(--accent2); }
+  .stat-change.down { color: var(--accent3); }
+
+  .stat-icon {
+    position: absolute;
+    right: 18px; top: 18px;
+    font-size: 1.4rem;
+    opacity: 0.15;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* TABLES */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .table-toolbar {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .table-search {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    outline: none;
+    width: 220px;
+    transition: border-color 0.2s;
+  }
+
+  .table-search:focus { border-color: var(--accent); }
+  .table-search::placeholder { color: var(--text-dim); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 20px;
+    font-size: 0.85rem;
+    color: var(--text);
+    border-bottom: 1px solid rgba(31,45,69,0.5);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.015); }
+
+  /* STATUS BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge-active { background: rgba(79,255,176,0.1); color: var(--accent2); }
+  .badge-pending { background: rgba(255,209,102,0.1); color: var(--accent4); }
+  .badge-expired { background: rgba(255,107,107,0.1); color: var(--accent3); }
+  .badge-approved { background: rgba(79,255,176,0.1); color: var(--accent2); }
+  .badge-processing { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .badge-rejected { background: rgba(255,107,107,0.1); color: var(--accent3); }
+  .badge-life { background: rgba(102,126,234,0.1); color: #a78bfa; }
+  .badge-health { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .badge-vehicle { background: rgba(255,209,102,0.1); color: var(--accent4); }
+  .badge-property { background: rgba(79,255,176,0.1); color: var(--accent2); }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.06); }
+  .icon-btn.danger:hover { border-color: var(--accent3); color: var(--accent3); background: rgba(255,107,107,0.06); }
+
+  /* DASHBOARD GRID */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  /* ACTIVITY / CHART CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* MINI BAR CHART */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 140px;
+    margin-bottom: 8px;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: opacity 0.2s;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .bar:hover { opacity: 0.8; }
+
+  .bar-label { font-size: 0.65rem; color: var(--text-dim); }
+
+  /* DONUT CHART */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .donut-svg { flex-shrink: 0; }
+
+  .donut-legend { flex: 1; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-name { color: var(--text-muted); flex: 1; }
+  .legend-val { font-weight: 600; color: var(--text); font-family: 'Syne', sans-serif; }
+
+  /* ACTIVITY LIST */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(31,45,69,0.5);
+    position: relative;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .activity-dot.green { background: rgba(79,255,176,0.1); color: var(--accent2); }
+  .activity-dot.blue { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .activity-dot.yellow { background: rgba(255,209,102,0.1); color: var(--accent4); }
+  .activity-dot.red { background: rgba(255,107,107,0.1); color: var(--accent3); }
+
+  .activity-text { flex: 1; font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+  .activity-text span { color: var(--accent); font-weight: 500; }
+  .activity-time { font-size: 0.72rem; color: var(--text-dim); white-space: nowrap; margin-top: 2px; }
+
+  /* FORM STYLES */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+  }
+
+  .form-select { cursor: pointer; appearance: none; }
+  .form-textarea { resize: vertical; min-height: 90px; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.25s;
+  }
+
+  .modal-overlay.open .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    min-width: 260px;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .toast.success { border-left: 3px solid var(--accent2); }
+  .toast.error { border-left: 3px solid var(--accent3); }
+  .toast.info { border-left: 3px solid var(--accent); }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* DETAIL PANEL */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .detail-item { }
+  .detail-item-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 4px; }
+  .detail-item-value { font-size: 0.9rem; color: var(--text); font-weight: 500; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--gradient);
+    transition: width 0.5s ease;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* PREMIUM INDICATOR */
+  .premium-bar {
+    background: linear-gradient(90deg, rgba(0,212,255,0.06), rgba(79,255,176,0.06));
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 0.82rem;
+  }
+
+  .premium-bar-left { color: var(--text-muted); }
+  .premium-bar-left strong { color: var(--accent); }
+  .premium-bar-right { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent2); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  .text-muted { color: var(--text-muted); font-size: 0.82rem; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .fw-bold { font-weight: 600; }
+  .font-mono { font-family: 'Courier New', monospace; font-size: 0.82rem; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-mark">🛡 ShieldCore</span>
+    <span class="logo-sub">Insurance Management</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Overview</span>
+    <div class="nav-item active" onclick="navigate('dashboard', this)">
+      <span class="nav-icon">⬛</span> Dashboard
+    </div>
+
+    <span class="nav-section-label">Management</span>
+    <div class="nav-item" onclick="navigate('policies', this)">
+      <span class="nav-icon">📋</span> Policies
+    </div>
+    <div class="nav-item" onclick="navigate('customers', this)">
+      <span class="nav-icon">👥</span> Customers
+    </div>
+    <div class="nav-item" onclick="navigate('premiums', this)">
+      <span class="nav-icon">💰</span> Premiums
+    </div>
+    <div class="nav-item" onclick="navigate('claims', this)">
+      <span class="nav-icon">⚡</span> Claims
+      <span class="nav-badge">3</span>
+    </div>
+
+    <span class="nav-section-label">Finance</span>
+    <div class="nav-item" onclick="navigate('payments', this)">
+      <span class="nav-icon">💳</span> Payments
+    </div>
+    <div class="nav-item" onclick="navigate('reports', this)">
+      <span class="nav-icon">📊</span> Reports
+    </div>
+
+    <span class="nav-section-label">System</span>
+    <div class="nav-item" onclick="navigate('settings', this)">
+      <span class="nav-icon">⚙️</span> Settings
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">AD</div>
+      <div>
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-box" onclick="showToast('Search functionality active', 'info')">
+        🔍 <span>Search anything...</span>
+        <span style="margin-left:auto;color:var(--text-dim);font-size:0.7rem">⌘K</span>
+      </div>
+      <button class="btn btn-outline" onclick="showToast('Notifications: 3 pending', 'info')">🔔</button>
+      <button class="btn btn-primary" onclick="openAddModal()">+ New Policy</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="premium-bar">
+      <div class="premium-bar-left">Total Portfolio Value &nbsp;·&nbsp; <strong>247 Active Policies</strong> &nbsp;·&nbsp; Next renewal: 3 days</div>
+      <div class="premium-bar-right">₹2,84,75,000</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card c1">
+        <span class="stat-icon">📋</span>
+        <div class="stat-label">Total Policies</div>
+        <div class="stat-value">312</div>
+        <div class="stat-sub"><span class="stat-change up">↑ 8.2%</span> from last month</div>
+      </div>
+      <div class="stat-card c2">
+        <span class="stat-icon">✅</span>
+        <div class="stat-label">Active Policies</div>
+        <div class="stat-value">247</div>
+        <div class="stat-sub"><span class="stat-change up">↑ 4.5%</span> renewal rate 91%</div>
+      </div>
+      <div class="stat-card c3">
+        <span class="stat-icon">⚡</span>
+        <div class="stat-label">Pending Claims</div>
+        <div class="stat-value">38</div>
+        <div class="stat-sub"><span class="stat-change down">↑ 12.1%</span> 3 critical</div>
+      </div>
+      <div class="stat-card c4">
+        <span class="stat-icon">💰</span>
+        <div class="stat-label">Monthly Premium</div>
+        <div class="stat-value">₹4.2L</div>
+        <div class="stat-sub"><span class="stat-change up">↑ 6.8%</span> collected</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- BAR CHART CARD -->
+      <div class="card">
+        <div class="card-title">
+          Monthly Claims vs Premiums
+          <select class="form-select" style="width:auto;padding:4px 8px;font-size:0.75rem">
+            <option>2024</option><option selected>2025</option>
+          </select>
+        </div>
+        <div class="bar-chart" id="barChart"></div>
+        <div style="display:flex;gap:16px;font-size:0.72rem;color:var(--text-muted)">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:4px"></span>Premiums</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent3);border-radius:2px;margin-right:4px"></span>Claims</span>
+        </div>
+      </div>
+
+      <!-- DONUT CHART CARD -->
+      <div class="card">
+        <div class="card-title">Policy Mix</div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#1a2235" stroke-width="20"/>
+            <!-- Life: 35% -->
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#a78bfa" stroke-width="20"
+              stroke-dasharray="87.96 163.36" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+            <!-- Health: 28% -->
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#00d4ff" stroke-width="20"
+              stroke-dasharray="70.37 180.95" stroke-dashoffset="-87.96" transform="rotate(-90 55 55)"/>
+            <!-- Vehicle: 22% -->
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#ffd166" stroke-width="20"
+              stroke-dasharray="55.29 196.03" stroke-dashoffset="-158.33" transform="rotate(-90 55 55)"/>
+            <!-- Property: 15% -->
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#4fffb0" stroke-width="20"
+              stroke-dasharray="37.70 213.62" stroke-dashoffset="-213.62" transform="rotate(-90 55 55)"/>
+            <text x="55" y="51" text-anchor="middle" fill="#e8edf5" font-family="Syne" font-size="14" font-weight="700">312</text>
+            <text x="55" y="64" text-anchor="middle" fill="#8898aa" font-family="DM Sans" font-size="8">policies</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span><span class="legend-name">Life</span><span class="legend-val">35%</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span><span class="legend-name">Health</span><span class="legend-val">28%</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ffd166"></span><span class="legend-name">Vehicle</span><span class="legend-val">22%</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#4fffb0"></span><span class="legend-name">Property</span><span class="legend-val">15%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="card">
+      <div class="card-title">Recent Activity</div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-dot green">✓</div>
+          <div>
+            <div class="activity-text">Policy <span>PLY-2025-0142</span> renewed for Meena Raj — ₹18,400/yr</div>
+            <div class="activity-time">2 min ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot blue">⚡</div>
+          <div>
+            <div class="activity-text">New claim filed by <span>Arjun Kumar</span> — Vehicle damage (CLM-0891)</div>
+            <div class="activity-time">14 min ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot yellow">💰</div>
+          <div>
+            <div class="activity-text">Premium payment received from <span>Priya Suresh</span> — ₹6,200</div>
+            <div class="activity-time">1 hr ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot green">✓</div>
+          <div>
+            <div class="activity-text">Claim <span>CLM-0887</span> approved — ₹45,000 disbursed to Ramesh Nair</div>
+            <div class="activity-time">3 hrs ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot red">✗</div>
+          <div>
+            <div class="activity-text">Claim <span>CLM-0882</span> rejected — Insufficient documentation from Kavitha M</div>
+            <div class="activity-time">5 hrs ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICIES PAGE -->
+  <div class="page" id="page-policies">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card c1"><span class="stat-icon">📋</span><div class="stat-label">Total Policies</div><div class="stat-value">312</div><div class="stat-sub">All types combined</div></div>
+      <div class="stat-card c2"><span class="stat-icon">✅</span><div class="stat-label">Active</div><div class="stat-value">247</div><div class="stat-sub">79.2% of total</div></div>
+      <div class="stat-card c3"><span class="stat-icon">⏰</span><div class="stat-label">Expiring Soon</div><div class="stat-value">18</div><div class="stat-sub">Within 30 days</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">All Policies</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="table-search" placeholder="Search policies..." oninput="filterTable('policy-table', this.value)">
+          <select class="form-select" style="width:130px;padding:7px 10px;font-size:0.8rem" onchange="filterTable('policy-table', this.value)">
+            <option value="">All Types</option>
+            <option>Life</option><option>Health</option><option>Vehicle</option><option>Property</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddModal()">+ Add Policy</button>
+        </div>
+      </div>
+      <table id="policy-table">
+        <thead>
+          <tr>
+            <th>Policy ID</th><th>Holder</th><th>Type</th><th>Premium/yr</th>
+            <th>Sum Assured</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="policyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS PAGE -->
+  <div class="page" id="page-customers">
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">Customer Directory</div>
+        <div style="display:flex;gap:8px">
+          <input class="table-search" placeholder="Search customers..." oninput="filterTable('customer-table', this.value)">
+          <button class="btn btn-primary" onclick="openCustomerModal()">+ Add Customer</button>
+        </div>
+      </div>
+      <table id="customer-table">
+        <thead>
+          <tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Policies</th><th>Total Premium</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="customerTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PREMIUMS PAGE -->
+  <div class="page" id="page-premiums">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card c1"><span class="stat-icon">💰</span><div class="stat-label">Collected This Month</div><div class="stat-value">₹4.2L</div><div class="stat-sub"><span class="stat-change up">↑ 6.8%</span></div></div>
+      <div class="stat-card c3"><span class="stat-icon">⚠️</span><div class="stat-label">Overdue</div><div class="stat-value">₹82,400</div><div class="stat-sub">11 accounts</div></div>
+      <div class="stat-card c2"><span class="stat-icon">📅</span><div class="stat-label">Due This Week</div><div class="stat-value">₹1.1L</div><div class="stat-sub">23 policies</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">Premium Records</div>
+        <input class="table-search" placeholder="Search..." oninput="filterTable('premium-table', this.value)">
+      </div>
+      <table id="premium-table">
+        <thead>
+          <tr><th>Policy ID</th><th>Holder</th><th>Amount</th><th>Due Date</th><th>Paid Date</th><th>Mode</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="premiumTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CLAIMS PAGE -->
+  <div class="page" id="page-claims">
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card c1"><span class="stat-icon">📑</span><div class="stat-label">Total Claims</div><div class="stat-value">124</div></div>
+      <div class="stat-card c2"><span class="stat-icon">✅</span><div class="stat-label">Approved</div><div class="stat-value">78</div><div class="stat-sub">₹34.2L disbursed</div></div>
+      <div class="stat-card c3"><span class="stat-icon">⏳</span><div class="stat-label">Pending</div><div class="stat-value">38</div><div class="stat-sub">3 critical</div></div>
+      <div class="stat-card c4"><span class="stat-icon">✗</span><div class="stat-label">Rejected</div><div class="stat-value">8</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">Claims Management</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="table-search" placeholder="Search claims..." oninput="filterTable('claim-table', this.value)">
+          <select class="form-select" style="width:130px;padding:7px 10px;font-size:0.8rem">
+            <option>All Status</option><option>Pending</option><option>Processing</option><option>Approved</option><option>Rejected</option>
+          </select>
+          <button class="btn btn-primary" onclick="openClaimModal()">+ File Claim</button>
+        </div>
+      </div>
+      <table id="claim-table">
+        <thead>
+          <tr><th>Claim ID</th><th>Policy ID</th><th>Claimant</th><th>Type</th><th>Amount</th><th>Filed On</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="claimTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAYMENTS PAGE -->
+  <div class="page" id="page-payments">
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">Payment Transactions</div>
+        <input class="table-search" placeholder="Search transactions..." oninput="filterTable('payment-table', this.value)">
+      </div>
+      <table id="payment-table">
+        <thead>
+          <tr><th>Transaction ID</th><th>Policy ID</th><th>Holder</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th></tr>
+        </thead>
+        <tbody id="paymentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div class="page" id="page-reports">
+    <div class="stats-grid">
+      <div class="stat-card c1" onclick="showToast('Generating Policy Report...', 'info')" style="cursor:pointer">
+        <span class="stat-icon">📋</span><div class="stat-label">Policy Report</div><div class="stat-value" style="font-size:1.2rem">Generate</div><div class="stat-sub">Full policy overview</div>
+      </div>
+      <div class="stat-card c2" onclick="showToast('Generating Claims Report...', 'info')" style="cursor:pointer">
+        <span class="stat-icon">⚡</span><div class="stat-label">Claims Report</div><div class="stat-value" style="font-size:1.2rem">Generate</div><div class="stat-sub">Claims analysis</div>
+      </div>
+      <div class="stat-card c3" onclick="showToast('Generating Premium Report...', 'info')" style="cursor:pointer">
+        <span class="stat-icon">💰</span><div class="stat-label">Premium Report</div><div class="stat-value" style="font-size:1.2rem">Generate</div><div class="stat-sub">Revenue analytics</div>
+      </div>
+      <div class="stat-card c4" onclick="showToast('Generating Customer Report...', 'info')" style="cursor:pointer">
+        <span class="stat-icon">👥</span><div class="stat-label">Customer Report</div><div class="stat-value" style="font-size:1.2rem">Generate</div><div class="stat-sub">Customer insights</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">System Info — Java + JDBC + MySQL Architecture</div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-item-label">Backend</div><div class="detail-item-value">Java (Servlet / Spring Boot)</div></div>
+        <div class="detail-item"><div class="detail-item-label">Database</div><div class="detail-item-value">MySQL 8.0</div></div>
+        <div class="detail-item"><div class="detail-item-label">DB Connection</div><div class="detail-item-value">JDBC (java.sql.*)</div></div>
+        <div class="detail-item"><div class="detail-item-label">Frontend</div><div class="detail-item-value">HTML / CSS / JavaScript</div></div>
+        <div class="detail-item"><div class="detail-item-label">DB Driver</div><div class="detail-item-value">mysql-connector-java-8.x</div></div>
+        <div class="detail-item"><div class="detail-item-label">Tables</div><div class="detail-item-value">policy, customer, claim, premium, payment</div></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:14px;margin-top:8px">
+        <pre style="font-family:'Courier New',monospace;font-size:0.78rem;color:var(--accent);line-height:1.7;overflow-x:auto">// JDBC Connection Example
+String url = "jdbc:mysql://localhost:3306/insurance_db";
+String user = "root";
+String pass = "yourpassword";
+Connection conn = DriverManager.getConnection(url, user, pass);
+
+// Query Policies
+PreparedStatement ps = conn.prepareStatement(
+  "SELECT * FROM policy WHERE status = ? ORDER BY start_date DESC"
+);
+ps.setString(1, "ACTIVE");
+ResultSet rs = ps.executeQuery();</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <div class="card" style="max-width:560px">
+      <div class="card-title">System Settings</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Company Name</label>
+          <input class="form-input" value="ShieldCore Insurance Ltd.">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DB Host</label>
+          <input class="form-input" value="localhost">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DB Port</label>
+          <input class="form-input" value="3306">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DB Name</label>
+          <input class="form-input" value="insurance_db">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DB User</label>
+          <input class="form-input" value="root">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline">Reset</button>
+        <button class="btn btn-primary" onclick="showToast('Settings saved successfully!', 'success')">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL: Add Policy -->
+<div class="modal-overlay" id="modal-add-policy">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Insurance Policy</div>
+      <div class="modal-close" onclick="closeModal('modal-add-policy')">✕</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Policy Holder Name</label>
+        <input class="form-input" id="ph-name" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Policy Type</label>
+        <select class="form-select" id="ph-type">
+          <option value="">Select type</option>
+          <option>Life</option><option>Health</option><option>Vehicle</option><option>Property</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Annual Premium (₹)</label>
+        <input class="form-input" id="ph-premium" type="number" placeholder="e.g. 12000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sum Assured (₹)</label>
+        <input class="form-input" id="ph-assured" type="number" placeholder="e.g. 500000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input class="form-input" id="ph-start" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date</label>
+        <input class="form-input" id="ph-end" type="date">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" placeholder="Additional notes..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-policy')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPolicy()">Create Policy</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: View Policy -->
+<div class="modal-overlay" id="modal-view-policy">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Policy Details</div>
+      <div class="modal-close" onclick="closeModal('modal-view-policy')">✕</div>
+    </div>
+    <div id="modal-policy-content"></div>
+  </div>
+</div>
+
+<!-- MODAL: Add Claim -->
+<div class="modal-overlay" id="modal-add-claim">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">File New Claim</div>
+      <div class="modal-close" onclick="closeModal('modal-add-claim')">✕</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Policy ID</label>
+        <input class="form-input" id="cl-policy" placeholder="e.g. PLY-2025-0001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Claimant Name</label>
+        <input class="form-input" id="cl-name" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Claim Type</label>
+        <select class="form-select" id="cl-type">
+          <option>Medical</option><option>Vehicle Damage</option><option>Property Damage</option><option>Death Benefit</option><option>Disability</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Claim Amount (₹)</label>
+        <input class="form-input" id="cl-amount" type="number" placeholder="e.g. 50000">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="cl-desc" placeholder="Describe the incident..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-claim')">Cancel</button>
+      <button class="btn btn-primary" onclick="addClaim()">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Customer -->
+<div class="modal-overlay" id="modal-add-customer">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Customer</div>
+      <div class="modal-close" onclick="closeModal('modal-add-customer')">✕</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="cu-name" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="cu-email" placeholder="email@example.com" type="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="cu-phone" placeholder="+91 XXXXXXXXXX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input class="form-input" id="cu-city" placeholder="City">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-customer')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// DATA STORE (Simulated JDBC/MySQL data)
+// ============================================================
+let policies = [
+  { id:'PLY-2025-0001', holder:'Rajesh Kumar', type:'Life', premium:24000, assured:2500000, start:'2024-01-15', end:'2034-01-14', status:'Active' },
+  { id:'PLY-2025-0002', holder:'Priya Suresh', type:'Health', premium:18000, assured:500000, start:'2024-03-01', end:'2025-02-28', status:'Active' },
+  { id:'PLY-2025-0003', holder:'Arjun Singh', type:'Vehicle', premium:8500, assured:800000, start:'2024-06-10', end:'2025-06-09', status:'Active' },
+  { id:'PLY-2025-0004', holder:'Kavitha Menon', type:'Property', premium:32000, assured:5000000, start:'2023-11-20', end:'2028-11-19', status:'Active' },
+  { id:'PLY-2025-0005', holder:'Ramesh Nair', type:'Life', premium:15000, assured:1000000, start:'2022-05-01', end:'2032-04-30', status:'Active' },
+  { id:'PLY-2025-0006', holder:'Sunita Patel', type:'Health', premium:12000, assured:300000, start:'2023-08-15', end:'2024-08-14', status:'Expired' },
+  { id:'PLY-2025-0007', holder:'Vikram Rao', type:'Vehicle', premium:9200, assured:600000, start:'2025-01-01', end:'2025-12-31', status:'Active' },
+  { id:'PLY-2025-0008', holder:'Meena Raj', type:'Life', premium:18400, assured:1500000, start:'2024-07-20', end:'2034-07-19', status:'Active' },
+  { id:'PLY-2025-0009', holder:'Deepak Joshi', type:'Property', premium:28000, assured:3000000, start:'2024-09-10', end:'2029-09-09', status:'Pending' },
+  { id:'PLY-2025-0010', holder:'Anitha Krishnan', type:'Health', premium:22000, assured:700000, start:'2025-02-01', end:'2026-01-31', status:'Active' },
+];
+
+let customers = [
+  { id:'CUS-001', name:'Rajesh Kumar', email:'rajesh@email.com', phone:'+91-9876543210', policies:2, premium:'₹42,000', joined:'2022-01-10' },
+  { id:'CUS-002', name:'Priya Suresh', email:'priya@email.com', phone:'+91-9234567890', policies:1, premium:'₹18,000', joined:'2024-03-01' },
+  { id:'CUS-003', name:'Arjun Singh', email:'arjun@email.com', phone:'+91-9345678901', policies:2, premium:'₹17,700', joined:'2023-06-15' },
+  { id:'CUS-004', name:'Kavitha Menon', email:'kavitha@email.com', phone:'+91-9456789012', policies:1, premium:'₹32,000', joined:'2023-11-20' },
+  { id:'CUS-005', name:'Ramesh Nair', email:'ramesh@email.com', phone:'+91-9567890123', policies:3, premium:'₹65,000', joined:'2021-05-01' },
+];
+
+let claims = [
+  { id:'CLM-2025-0891', policy:'PLY-2025-0003', claimant:'Arjun Singh', type:'Vehicle Damage', amount:45000, filed:'2025-06-20', status:'Pending' },
+  { id:'CLM-2025-0890', policy:'PLY-2025-0002', claimant:'Priya Suresh', type:'Medical', amount:28000, filed:'2025-06-18', status:'Processing' },
+  { id:'CLM-2025-0889', policy:'PLY-2025-0005', claimant:'Ramesh Nair', type:'Medical', amount:15000, filed:'2025-06-15', status:'Approved' },
+  { id:'CLM-2025-0888', policy:'PLY-2025-0001', claimant:'Rajesh Kumar', type:'Disability', amount:100000, filed:'2025-06-10', status:'Processing' },
+  { id:'CLM-2025-0887', policy:'PLY-2025-0005', claimant:'Ramesh Nair', type:'Medical', amount:45000, filed:'2025-06-08', status:'Approved' },
+  { id:'CLM-2025-0882', policy:'PLY-2025-0002', claimant:'Kavitha M', type:'Medical', amount:32000, filed:'2025-06-01', status:'Rejected' },
+];
+
+let premiums = [
+  { policy:'PLY-2025-0001', holder:'Rajesh Kumar', amount:'₹24,000', due:'2025-01-15', paid:'2025-01-14', mode:'Online', status:'Paid' },
+  { policy:'PLY-2025-0002', holder:'Priya Suresh', amount:'₹18,000', due:'2025-03-01', paid:'2025-03-02', mode:'Cheque', status:'Paid' },
+  { policy:'PLY-2025-0003', holder:'Arjun Singh', amount:'₹8,500', due:'2025-06-10', paid:'-', mode:'Online', status:'Overdue' },
+  { policy:'PLY-2025-0004', holder:'Kavitha Menon', amount:'₹32,000', due:'2025-11-20', paid:'-', mode:'-', status:'Pending' },
+  { policy:'PLY-2025-0005', holder:'Ramesh Nair', amount:'₹15,000', due:'2025-05-01', paid:'2025-04-28', mode:'UPI', status:'Paid' },
+  { policy:'PLY-2025-0008', holder:'Meena Raj', amount:'₹18,400', due:'2025-07-20', paid:'2025-07-19', mode:'Online', status:'Paid' },
+];
+
+let payments = [
+  { id:'TXN-24001', policy:'PLY-2025-0001', holder:'Rajesh Kumar', amount:'₹24,000', date:'2025-01-14', method:'Net Banking', status:'Success' },
+  { id:'TXN-24002', policy:'PLY-2025-0002', holder:'Priya Suresh', amount:'₹18,000', date:'2025-03-02', method:'Cheque', status:'Success' },
+  { id:'TXN-24003', policy:'PLY-2025-0005', holder:'Ramesh Nair', amount:'₹15,000', date:'2025-04-28', method:'UPI', status:'Success' },
+  { id:'TXN-24004', policy:'PLY-2025-0008', holder:'Meena Raj', amount:'₹18,400', date:'2025-07-19', method:'Debit Card', status:'Success' },
+  { id:'TXN-24005', policy:'PLY-2025-0003', holder:'Arjun Singh', amount:'₹8,500', date:'2025-06-11', method:'UPI', status:'Failed' },
+];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const pageTitles = {
+  dashboard: 'Dashboard',
+  policies: 'Policy Management',
+  customers: 'Customer Directory',
+  premiums: 'Premium Tracking',
+  claims: 'Claims Management',
+  payments: 'Payment Transactions',
+  reports: 'Reports & Analytics',
+  settings: 'System Settings'
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page === 'policies') renderPolicies();
+  if (page === 'customers') renderCustomers();
+  if (page === 'claims') renderClaims();
+  if (page === 'premiums') renderPremiums();
+  if (page === 'payments') renderPayments();
+}
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+function typeBadge(type) {
+  const map = { 'Life':'badge-life', 'Health':'badge-health', 'Vehicle':'badge-vehicle', 'Property':'badge-property' };
+  return `<span class="badge ${map[type]||'badge-active'}">${type}</span>`;
+}
+
+function statusBadge(status) {
+  const map = { 'Active':'badge-active', 'Expired':'badge-expired', 'Pending':'badge-pending', 'Approved':'badge-approved', 'Processing':'badge-processing', 'Rejected':'badge-rejected', 'Paid':'badge-approved', 'Overdue':'badge-expired', 'Failed':'badge-rejected', 'Success':'badge-approved' };
+  return `<span class="badge ${map[status]||'badge-pending'}">${status}</span>`;
+}
+
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+function renderPolicies() {
+  const tbody = document.getElementById('policyTableBody');
+  tbody.innerHTML = policies.map((p, i) => `
+    <tr>
+      <td><span class="font-mono">${p.id}</span></td>
+      <td><strong>${p.holder}</strong></td>
+      <td>${typeBadge(p.type)}</td>
+      <td>${fmt(p.premium)}</td>
+      <td>${fmt(p.assured)}</td>
+      <td>${p.start}</td>
+      <td>${p.end}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn" onclick="viewPolicy(${i})" title="View">👁</div>
+          <div class="icon-btn" onclick="editPolicy(${i})" title="Edit">✏️</div>
+          <div class="icon-btn danger" onclick="deletePolicy(${i})" title="Delete">🗑</div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCustomers() {
+  const tbody = document.getElementById('customerTableBody');
+  tbody.innerHTML = customers.map((c, i) => `
+    <tr>
+      <td><span class="font-mono">${c.id}</span></td>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.phone}</td>
+      <td><span class="badge badge-active">${c.policies} active</span></td>
+      <td>${c.premium}</td>
+      <td>${c.joined}</td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn" onclick="showToast('Customer profile loaded', 'info')">👁</div>
+          <div class="icon-btn danger" onclick="deleteCustomer(${i})">🗑</div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderClaims() {
+  const tbody = document.getElementById('claimTableBody');
+  tbody.innerHTML = claims.map((c, i) => `
+    <tr>
+      <td><span class="font-mono">${c.id}</span></td>
+      <td><span class="font-mono">${c.policy}</span></td>
+      <td><strong>${c.claimant}</strong></td>
+      <td>${c.type}</td>
+      <td>${fmt(c.amount)}</td>
+      <td>${c.filed}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn" onclick="viewClaim(${i})">👁</div>
+          ${c.status === 'Pending' || c.status === 'Processing' ? `
+          <div class="icon-btn" onclick="approveClaim(${i})" title="Approve" style="color:#4fffb0">✓</div>
+          <div class="icon-btn danger" onclick="rejectClaim(${i})" title="Reject">✗</div>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderPremiums() {
+  const tbody = document.getElementById('premiumTableBody');
+  tbody.innerHTML = premiums.map((p, i) => `
+    <tr>
+      <td><span class="font-mono">${p.policy}</span></td>
+      <td><strong>${p.holder}</strong></td>
+      <td>${p.amount}</td>
+      <td>${p.due}</td>
+      <td>${p.paid}</td>
+      <td>${p.mode}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn" onclick="showToast('Sending reminder...', 'info')">📧</div>
+          ${p.status !== 'Paid' ? `<div class="icon-btn" onclick="markPaid(${i})" style="color:#4fffb0" title="Mark Paid">✓</div>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderPayments() {
+  const tbody = document.getElementById('paymentTableBody');
+  tbody.innerHTML = payments.map(p => `
+    <tr>
+      <td><span class="font-mono">${p.id}</span></td>
+      <td><span class="font-mono">${p.policy}</span></td>
+      <td><strong>${p.holder}</strong></td>
+      <td>${p.amount}</td>
+      <td>${p.date}</td>
+      <td>${p.method}</td>
+      <td>${statusBadge(p.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// CRUD
+// ============================================================
+let policyCounter = 11;
+function addPolicy() {
+  const name = document.getElementById('ph-name').value.trim();
+  const type = document.getElementById('ph-type').value;
+  const premium = parseInt(document.getElementById('ph-premium').value);
+  const assured = parseInt(document.getElementById('ph-assured').value);
+  const start = document.getElementById('ph-start').value;
+  const end = document.getElementById('ph-end').value;
+  if (!name || !type || !premium || !assured || !start || !end) {
+    showToast('Please fill all required fields', 'error'); return;
+  }
+  const id = `PLY-2025-0${String(policyCounter).padStart(3,'0')}`;
+  policies.unshift({ id, holder: name, type, premium, assured, start, end, status: 'Active' });
+  policyCounter++;
+  closeModal('modal-add-policy');
+  showToast(`Policy ${id} created successfully!`, 'success');
+  renderPolicies();
+  // Clear
+  ['ph-name','ph-premium','ph-assured','ph-start','ph-end'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ph-type').value = '';
+}
+
+function deletePolicy(i) {
+  const id = policies[i].id;
+  policies.splice(i, 1);
+  renderPolicies();
+  showToast(`Policy ${id} removed`, 'error');
+}
+
+function viewPolicy(i) {
+  const p = policies[i];
+  const pct = Math.round(((new Date() - new Date(p.start)) / (new Date(p.end) - new Date(p.start))) * 100);
+  document.getElementById('modal-policy-content').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-item-label">Policy ID</div><div class="detail-item-value font-mono" style="font-size:1rem">${p.id}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Status</div><div class="detail-item-value">${statusBadge(p.status)}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Holder</div><div class="detail-item-value">${p.holder}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Policy Type</div><div class="detail-item-value">${typeBadge(p.type)}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Annual Premium</div><div class="detail-item-value">${fmt(p.premium)}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Sum Assured</div><div class="detail-item-value">${fmt(p.assured)}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Start Date</div><div class="detail-item-value">${p.start}</div></div>
+      <div class="detail-item"><div class="detail-item-label">End Date</div><div class="detail-item-value">${p.end}</div></div>
+    </div>
+    <div style="margin-top:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:0.75rem;color:var(--text-muted)">Policy Duration Progress</span>
+        <span style="font-size:0.75rem;color:var(--accent)">${Math.max(0,Math.min(100,pct))}% elapsed</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
+    </div>
+  `;
+  openModalById('modal-view-policy');
+}
+
+function editPolicy(i) {
+  showToast('Edit mode for policy ' + policies[i].id, 'info');
+}
+
+let customerCounter = 6;
+function addCustomer() {
+  const name = document.getElementById('cu-name').value.trim();
+  const email = document.getElementById('cu-email').value.trim();
+  const phone = document.getElementById('cu-phone').value.trim();
+  const city = document.getElementById('cu-city').value.trim();
+  if (!name || !email) { showToast('Name and Email are required', 'error'); return; }
+  customers.unshift({ id:`CUS-00${customerCounter}`, name, email, phone, policies:0, premium:'₹0', joined: new Date().toISOString().split('T')[0] });
+  customerCounter++;
+  closeModal('modal-add-customer');
+  showToast(`Customer "${name}" added!`, 'success');
+  renderCustomers();
+}
+
+function deleteCustomer(i) {
+  const n = customers[i].name;
+  customers.splice(i, 1);
+  renderCustomers();
+  showToast(`${n} removed from directory`, 'error');
+}
+
+let claimCounter = 892;
+function addClaim() {
+  const policy = document.getElementById('cl-policy').value.trim();
+  const name = document.getElementById('cl-name').value.trim();
+  const type = document.getElementById('cl-type').value;
+  const amount = parseInt(document.getElementById('cl-amount').value);
+  if (!policy || !name || !amount) { showToast('Fill all required fields', 'error'); return; }
+  const id = `CLM-2025-0${claimCounter}`;
+  claims.unshift({ id, policy, claimant: name, type, amount, filed: new Date().toISOString().split('T')[0], status: 'Pending' });
+  claimCounter++;
+  closeModal('modal-add-claim');
+  showToast(`Claim ${id} filed successfully`, 'success');
+  renderClaims();
+}
+
+function approveClaim(i) {
+  claims[i].status = 'Approved';
+  renderClaims();
+  showToast(`Claim ${claims[i].id} approved — ${fmt(claims[i].amount)} to be disbursed`, 'success');
+}
+
+function rejectClaim(i) {
+  claims[i].status = 'Rejected';
+  renderClaims();
+  showToast(`Claim ${claims[i].id} rejected`, 'error');
+}
+
+function viewClaim(i) {
+  const c = claims[i];
+  showToast(`Viewing ${c.id} — ${c.type} — ${fmt(c.amount)}`, 'info');
+}
+
+function markPaid(i) {
+  premiums[i].status = 'Paid';
+  premiums[i].paid = new Date().toISOString().split('T')[0];
+  renderPremiums();
+  showToast('Premium marked as paid!', 'success');
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openAddModal() { openModalById('modal-add-policy'); }
+function openClaimModal() { openModalById('modal-add-claim'); }
+function openCustomerModal() { openModalById('modal-add-customer'); }
+function openModalById(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ============================================================
+// SEARCH / FILTER
+// ============================================================
+function filterTable(tableId, val) {
+  const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+  const q = val.toLowerCase();
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = 'info') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ============================================================
+// BAR CHART
+// ============================================================
+function buildBarChart() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const premData = [320000,285000,410000,390000,450000,420000,480000,510000,430000,490000,520000,560000];
+  const claimData = [120000,180000,90000,210000,150000,200000,140000,250000,110000,220000,180000,210000];
+  const maxVal = Math.max(...premData);
+  const chart = document.getElementById('barChart');
+  chart.innerHTML = months.map((m,i) => `
+    <div class="bar-group">
+      <div style="display:flex;gap:3px;align-items:flex-end;height:calc(100% - 20px)">
+        <div class="bar" style="background:var(--accent);opacity:0.8;height:${(premData[i]/maxVal)*100}%;width:calc(50% - 2px)" title="Premium: ₹${(premData[i]/1000).toFixed(0)}K"></div>
+        <div class="bar" style="background:var(--accent3);opacity:0.7;height:${(claimData[i]/maxVal)*100}%;width:calc(50% - 2px)" title="Claims: ₹${(claimData[i]/1000).toFixed(0)}K"></div>
+      </div>
+      <span class="bar-label">${m}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  buildBarChart();
+  renderPolicies();
+};
+</script>
+</body>
+</html>
